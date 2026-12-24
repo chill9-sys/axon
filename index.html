@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXON..</title>
+<meta name="description" content="AXON is a motion research studio: an open logbook of real-time rendering studies in particles, fluids and signed surfaces.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='black' stroke='white'/%3E%3Cpath fill='white' d='M20 3L22 14L32 8L26 18L37 20L26 22L32 32L22 26L20 37L18 26L8 32L14 22L3 20L14 18L8 8L18 14Z'/%3E%3C/svg%3E">
+<style>
+:root {--accent:#aa88ff;--text:#ddd;--muted:#8a8a8a;--chip:#1c1c1c;--line:#2a2a2a;color-scheme:dark}
+* {box-sizing:border-box;margin:0}
+html,body {height:100%;overflow:hidden;background:black}
+body {font:13px/1.35 "SF Mono",Menlo,Consolas,"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.02em;color:var(--text)}
+#bg,.ui {position:fixed;inset:0;width:100%;height:100%}
+#bg {
+  z-index:0;touch-action:none;
+  --left: min(344px,36vw);--right:min(470px,39vw);
+  mask-image:linear-gradient(to right,#0003 calc(var(--left) - 48px),#000 calc(var(--left) + 60px),
+    #000 calc(100% - var(--right) - 64px),#0003 calc(100% - var(--right) + 24px));
+}
+.ui {z-index:1;pointer-events:none;mix-blend-mode:plus-lighter}
+.ui>* {position:absolute}
+.brand {top:24px;left:24px;display:flex;align-items:center;gap:14px;color:#fff}
+h1 {font-size:20px;line-height:1.15;font-weight:400}
+.brand p {font-size:11px;color:var(--muted);margin-top:2px}
+.counter {right:24px;top:24px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#0a0a0a;font-size:14px;color:white}
+.tags,.list {left:24px;width:320px;pointer-events:auto}
+.tags {top:120px;display:flex;flex-wrap:wrap;gap:6px}
+button {border:0;background:var(--chip);color:#cfcfcf;font:inherit;letter-spacing:inherit;text-transform:inherit;font-size:11px;padding:5px 9px;cursor:pointer}
+button:hover {color:var(--accent)}
+button[aria-pressed=true] {color:black;background:#e6e6e6}
+:focus-visible {outline:1px solid var(--accent);outline-offset:2px}
+.list {position:fixed;z-index:2;top:250px;bottom:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.list::-webkit-scrollbar {display:none}
+.card {padding:18px 0;border-top:1px solid var(--line)}
+.thumb {height:160px;border-radius:2px;background:#0a0a0a;overflow:hidden}
+video {width:100%;height:100%;object-fit:cover;display:block}
+.meta {display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-size:12px;white-space:pre-line;color:white}
+.meta span:last-child {color:var(--muted);text-align:right}
+.about {right:90px;top:50%;width:380px;transform:translateY(-50%);text-shadow:0 1px 3px black}
+section+section {margin-top:2.2em}
+h2 {font:inherit;color:var(--accent);margin-bottom:1em}
+section p {text-align:justify;margin-bottom:1em}
+ul {padding:0;list-style:inside}
+a {display:block;width:fit-content;margin:4px 0;color:inherit;transition:opacity .3s;pointer-events:auto;text-underline-offset:2px}
+a:hover {opacity:.7}
+@media(max-width:1100px){#bg {--right:min(344px,37vw)} .about {right:24px;width:320px}}
+@media(max-width:760px){
+  #bg {mask-image:linear-gradient(#0005,#000 11%,#000 36%,#0003 48%)}
+  .list,.tags {display:none}
+  .about {inset:auto 24px 24px;width:auto;transform:none}
+  section p {text-align:left}
+}
+@media(max-height:700px){
+  section+section {margin-top:1.15em}
+  h2,section p {margin-bottom:.55em}
+  .tags {top:84px}
+  .list {top:194px}
+}
+@media(max-height:580px),(max-width:360px) {
+  .about {font-size:11px;max-height:calc(100% - 112px);overflow:auto;pointer-events:auto;scrollbar-width:none}
+  section+section {margin-top:.85em}
+}
+@media(max-height:580px) and (min-width:761px){.about {top:88px;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main class="ui">
+  <header class="brand">
+    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18.5" stroke="white" stroke-width="1.6" fill="none"/>
+      <polygon fill="white" points="20,4 22.4,14.2 31.3,8.7 25.8,17.6 36,20 25.8,22.4 31.3,31.3 22.4,25.8 20,36 17.6,25.8 8.7,31.3 14.2,22.4 4,20 14.2,17.6 8.7,8.7 17.6,14.2"/>
+    </svg>
+    <div><h1>AXON</h1><p>Motion research</p></div>
+  </header>
+  <div class="counter">07</div>
+  <div class="tags" role="group" aria-label="Filter studies"></div>
+  <div class="about">
+    <section><h2>[info]</h2><p>Studies are published as they are built and may not run on every device.</p></section>
+    <section><h2>[aims]</h2>
+      <p>An open logbook of real-time rendering research: surfaces, fluids, fields, and the little tools we build to shape them.</p>
+      <p>It is here to keep the work in view and to give each new project a place to grow.</p>
+    </section>
+    <section><h2>[exploring]</h2>
+      <ul><li>Signed surfaces</li><li>Cursor turbulence</li><li>Compute passes</li><li>Type in 3D space</li></ul>
+    </section>
+    <section><h2>[connect]</h2>
+      <a href="#">Index -&gt; AXON</a>
+      <a href="mailto:hello@axonlab.dev">Mail -&gt; hello@axonlab.dev</a>
+    </section>
+  </div>
+</main>
+<aside aria-label="Video studies" class="list" tabindex="0">
+  <article class="card" data-tags="Light Grid Render">
+    <div class="thumb"><video aria-label="Lattices / zone" autoplay muted loop playsinline preload="metadata" src="https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/aaaf/oraciteslArea.mp4"></video></div>
+    <div class="meta"><span>Lattices<br>zone</span><span>Ambient light<br>study</span></div>
+  </article>
+  <article class="card" data-tags="Light Physics Volumes Render">
+    <div class="thumb"><video aria-label="Prism / shell" autoplay muted loop playsinline preload="metadata" src="https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/aaaf/facet-glass-hero.mp4"></video></div>
+    <div class="meta"><span>Prism<br>shell</span><span>Dispersion hero<br>render</span></div>
+  </article>
+  <article class="card" data-tags="Fluids Audio Volumes Particles">
+    <div class="thumb"><video aria-label="Nebular / loop" autoplay muted loop playsinline preload="metadata" src="https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/aaaf/stellarmind-hero.mp4"></video></div>
+    <div class="meta"><span>Nebular<br>loop</span><span>Procedural hero<br>sequence</span></div>
+  </article>
+  <article class="card" data-tags="Physics Capture Particles">
+    <div class="thumb"><video aria-label="Fall / forward" autoplay muted loop playsinline preload="metadata" src="https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/aaaf/thedropthroughArea.mp4"></video></div>
+    <div class="meta"><span>Fall<br>forward</span><span>Dolly track<br>study</span></div>
+  </article>
+</aside>
+<script>
+'use strict';
+const list = document.querySelector('.list');
+const tags = document.querySelector('.tags');
+for (const name of 'All Light Physics Fluids Grid Audio Volumes Particles Capture Render'.split(' ')) {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.setAttribute('aria-pressed', name === 'All');
+  button.onclick = () => {
+    for (const chip of tags.children) chip.setAttribute('aria-pressed', chip === button);
+    for (const card of list.children) {
+      card.hidden = name !== 'All' && !card.dataset.tags.split(' ').includes(name);
+      const video = card.querySelector('video');
+      if (card.hidden) video.pause();
+      else video.play().catch(() => {});
+    }
+    list.scrollTop = 0;
+  };
+  tags.append(button);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script>
+(() => {
+  const canvas = document.querySelector('#bg');
+  const mobile = matchMedia('(max-width:760px)');
+  const pointer = {x:innerWidth/2, y:innerHeight/2};
+  let previous = {...pointer}, lastInput = -Infinity;
+  function move(e) {
+    if (e.type === 'pointerdown' || e.type === 'pointerover') {
+      previous = {x:e.clientX, y:e.clientY};
+    }
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  }
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerdown', move);
+  document.documentElement.addEventListener('pointerover', e => {
+    if (!e.relatedTarget) move(e);
+  });
+
+  // Software fallback for devices without renderable floating-point textures.
+  function fallback() {
+    const flat = canvas.cloneNode();
+    canvas.replaceWith(flat);
+    const ctx = flat.getContext('2d');
+    const points = Array.from({length:22000}, () => {
+      const t = Math.random()*Math.PI*2, u = Math.random()*Math.PI*2;
+      const r = .32 + .035*Math.cos(3*t) + .105*Math.cos(u);
+      return [r*Math.cos(t), r*Math.sin(t)*.84 + .1*Math.sin(u), Math.random()];
+    });
+    function draw(now) {
+      const w = innerWidth, h = innerHeight;
+      if (flat.width !== w || flat.height !== h) {flat.width=w; flat.height=h}
+      ctx.clearRect(0,0,w,h);
+      const size = Math.min(h,w*.94), mx = pointer.x, my = pointer.y;
+      for (const [px,py,a] of points) {
+        const x = w*.5 + px*size + (mx-w/2)*.04;
+        const y = h*(mobile.matches ? .29 : .46) + py*size + (my-h/2)*.04;
+        const d = Math.max(0, 1-Math.hypot(x-mx,y-my)/115);
+        ctx.fillStyle = a>.984 ? '#aa88ff' : '#dddddd';
+        ctx.globalAlpha = .12+.44*a;
+        ctx.fillRect(x+d*20*Math.sin(a*50+now*.004),y+d*20*Math.cos(a*50+now*.004),1.2,1.2);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+  const gl = window.THREE && canvas.getContext('webgl2',{alpha:false,antialias:false});
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) return fallback();
+  const T = THREE;
+  const renderer = new T.WebGLRenderer({canvas,context:gl,alpha:false});
+  renderer.setClearColor(0x000000);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(30,1,.1,1000);
+  camera.position.set(-1.17,0,6);
+  const gaze = new T.Vector3(), projection = new T.Matrix4();
+  const group = new T.Group();
+  group.position.set(.343,.16,-1);
+  group.rotation.set(...[-28.4,390,4.92].map(T.MathUtils.degToRad));
+  group.scale.set(5,5,6);
+  scene.add(group);
+  group.updateMatrixWorld();
+
+  function target(size, type=T.HalfFloatType) {
+    const filter = type === T.FloatType ? T.NearestFilter : T.LinearFilter;
+    return new T.WebGLRenderTarget(size,size,{type,minFilter:filter,magFilter:filter,depthBuffer:false});
+  }
+  function pair(size,type) {
+    return {read:target(size,type), write:target(size,type),
+      swap() {[this.read,this.write] = [this.write,this.read]},
+      dispose() {this.read.dispose(); this.write.dispose()}};
+  }
+  const screen = new T.OrthographicCamera(-1,1,1,-1,0,1);
+  const quad = new T.Mesh(new T.PlaneGeometry(2,2));
+  quad.frustumCulled = false;
+  function pass(code, values={}) {
+    const uniforms = Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));
+    return new T.ShaderMaterial({
+      depthTest:false,depthWrite:false,uniforms,
+      vertexShader:'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:'varying vec2 v;\n'+code
+    });
+  }
+  function run(shader, out, values={}) {
+    for (const key in values) shader.uniforms[key].value = values[key];
+    quad.material = shader;
+    renderer.setRenderTarget(out.write || out);
+    renderer.render(quad, screen);
+    if (out.swap) out.swap();
+  }
+  // Incompressible flow. Velocity is in grid cells per second.
+  const velocity = pair(256), dye = pair(512), pressure = pair(256);
+  const spin = target(256), div = target(256), mask = target(1,T.UnsignedByteType);
+  const neighbors = `
+    uniform sampler2D field;
+    const vec2 X=vec2(1./256.,0.), Y=X.yx;
+    #define L texture2D(field,v-X).xy
+    #define R texture2D(field,v+X).xy
+    #define B texture2D(field,v-Y).xy
+    #define U texture2D(field,v+Y).xy
+  `;
+  const splat = pass(`
+    uniform vec2 start,endPoint;
+    uniform float aspect,radius;
+    uniform vec3 ink;
+    uniform sampler2D field;
+    void main(){
+      vec2 ratio = vec2(aspect,1.);
+      vec2 a=(v-start)*ratio, b=(endPoint-start)*ratio;
+      vec2 d=a-b*clamp(dot(a,b)/max(dot(b,b),1e-8),0.,1.);
+      float intensity=exp(-4.*dot(d,d)/(radius*radius));
+      gl_FragColor=vec4(texture2D(field,v).rgb+ink*intensity,1.);
+    }`,{start:new T.Vector2(),endPoint:new T.Vector2(),aspect:1,radius:0,ink:null,field:null});
+  const curl = pass(neighbors+`
+    void main(){gl_FragColor=vec4(.5*(R.y-L.y-U.x+B.x),0.,0.,1.);}`,{field:null});
+  const vorticity = pass(neighbors+`
+    uniform sampler2D speed;
+    void main(){
+      vec2 n=vec2(abs(U.x)-abs(B.x),abs(L.x)-abs(R.x));
+      vec2 force=30.*texture2D(field,v).x*n/(length(n)+.0001);
+      gl_FragColor=vec4(clamp(texture2D(speed,v).xy+force/60.,-900.,900.),0.,1.);
+    }`,{field:null,speed:null});
+  const divergence = pass(neighbors+`
+    void main(){
+      vec2 c=texture2D(field,v).xy;
+      float l=v.x<X.x ? -c.x:L.x, r=v.x>1.-X.x ? -c.x:R.x;
+      float b=v.y<Y.y ? -c.y:B.y, t=v.y>1.-Y.y ? -c.y:U.y;
+      gl_FragColor=vec4(.5*(r-l+t-b),0.,0.,1.);
+    }`,{field:null});
+  const relax = pass(neighbors+`
+    uniform sampler2D divergenceTex;
+    uniform float decay;
+    void main(){
+      float p=((L.x+R.x+B.x+U.x)*decay-texture2D(divergenceTex,v).x)*.25;
+      gl_FragColor=vec4(p,0.,0.,1.);
+    }`,{field:null,divergenceTex:div.texture,decay:1});
+  const subtract = pass(neighbors+`
+    uniform sampler2D speed;
+    void main(){
+      vec2 s=texture2D(speed,v).xy-vec2(R.x-L.x,U.x-B.x);
+      gl_FragColor=vec4(s,0.,1.);
+    }`,{field:null,speed:null});
+  const advect = pass(`
+    uniform sampler2D speed,field;
+    uniform float decay;
+    void main(){
+      vec2 source=v-texture2D(speed,v).xy/(256.*60.);
+      gl_FragColor=vec4(texture2D(field,source).rgb*decay,1.);
+    }`,{speed:null,field:null,decay:1});
+  const display = pass(`
+    uniform sampler2D field;
+    void main(){
+      vec3 c=texture2D(field,v).rgb;
+      gl_FragColor=vec4(c,max(c.x,max(c.y,c.z)));
+    }`,{field:null});
+  const white = new T.Vector3(1,1,1), impulse = new T.Vector3();
+  function fluid(now) {
+    const dx = pointer.x-previous.x, dy = pointer.y-previous.y;
+    const len = Math.hypot(dx,dy);
+    if (len>.01) {
+      if (now-lastInput>5000) {
+        for (const field of [velocity,pressure,dye]) {
+          renderer.setRenderTarget(field.read);
+          renderer.clear();
+        }
+      }
+      const u = splat.uniforms;
+      u.endPoint.value.set(pointer.x/innerWidth,1-pointer.y/innerHeight);
+      u.start.value.set(previous.x/innerWidth,1-previous.y/innerHeight);
+      if (now-lastInput>50) u.start.value.copy(u.endPoint.value);
+      const mult = Math.min(len/15,1)*10;
+      u.radius.value = Math.min(len/5,1)*36/200*(mobile.matches ? .8 : 1);
+      u.aspect.value = innerWidth/innerHeight;
+      run(splat,velocity,{field:velocity.read.texture,ink:impulse.set(dx*mult,-dy*mult,1)});
+      run(splat,dye,{field:dye.read.texture,ink:white});
+      Object.assign(previous,pointer);
+      lastInput=now;
+    }
+    // Once the last impulse has dissipated the field is effectively zero.
+    if (now-lastInput>5000) return;
+    run(curl,spin,{field:velocity.read.texture});
+    run(vorticity,velocity,{field:spin.texture,speed:velocity.read.texture});
+    run(divergence,div,{field:velocity.read.texture});
+    for (let i=0;i<5;i++) run(relax,pressure,{field:pressure.read.texture,decay:i ? 1 : .95});
+    run(subtract,velocity,{field:pressure.read.texture,speed:velocity.read.texture});
+    run(advect,velocity,{speed:velocity.read.texture,field:velocity.read.texture,decay:.98});
+    run(advect,dye,{speed:velocity.read.texture,field:dye.read.texture,decay:.97});
+    run(display,mask,{field:dye.read.texture});
+  }
+  const simulation = pass(`
+    uniform sampler2D current,origin,velocity,density;
+    uniform mat4 projection,model,world;
+    uniform float time,hz,age,activity;
+
+    float shape(vec3 p) {
+      float r=length(p);
+      if(r>.8) return r-.7;
+      p*=1.11;
+      p.z=sqrt(p.z*p.z+.0215)-sqrt(.012);
+      p=p.zxy; // unit quaternion (.5, .5, .5, .5)
+      vec2 dir=p.yz/max(length(p.yz),.0001);
+      float c2=dir.x*dir.x-dir.y*dir.y, s2=2.*dir.x*dir.y;
+      float c3=c2*dir.x-s2*dir.y, s3=s2*dir.x+c2*dir.y;
+      float ring=.247+.024*c3+.018*s2;
+      vec2 q=vec2(length(p.yz)-ring,p.x-.059-.026*c2);
+      q.x+=q.y*(.46*s2+.19*dir.x);
+      q.y*=1.24+.24*c3;
+      return length(q)-(.097+.022*s3+.014*dir.y);
+    }
+    vec3 normalAt(vec3 p) {
+      vec2 e=vec2(.001,0.);
+      return normalize(vec3(shape(p+e.xyy)-shape(p-e.xyy),
+                            shape(p+e.yxy)-shape(p-e.yxy),
+                            shape(p+e.yyx)-shape(p-e.yyx))+1.e-9);
+    }
+    vec3 curlNoise(vec3 p) {
+      // Curl of sum_i A_i sin(k_i.p), with constant vector amplitudes.
+      vec3 k=vec3(19.,7.,-11.), a=vec3(.3,-.6,.4);
+      vec3 f=cross(k,a)*cos(dot(p,k))+cross(k.yzx,a.zxy)*cos(dot(p,k.yzx)+2.);
+      f+=cross(k.zxy,a.yzx)*cos(dot(p,k.zxy)+4.);
+      return normalize(f+1.e-8);
+    }
+    void main(){
+      vec3 p=texture2D(current,v).xyz;
+      vec3 seed=texture2D(origin,v).xyz;
+      if(length(p)>.7) p*=.5;
+      p+=curlNoise(p*.1+time*.05)*.0002*hz;
+      vec3 n=normalAt(p);
+      p+=cross(normalize(p),n)*.0005;
+      float formation=smoothstep(0.,2.8,age);
+      p-=n*shape(p)*mix(.008,.5,formation);
+      p+=(seed-p)*.0002*hz;
+      vec4 clip=projection*model*vec4(p,1.);
+      vec2 uv=clip.xy/clip.w*.5+.5;
+      vec3 flow=mat3(world)*vec3(texture2D(velocity,uv).xy,0.);
+      p+=flow*.0001*hz*.4*texture2D(density,uv).r*activity;
+      gl_FragColor=vec4(p,1.);
+    }`,{current:null,origin:null,velocity:null,density:mask.texture,projection,model:group.matrixWorld,
+        world:camera.matrixWorld,time:0,hz:1,age:0,activity:0});
+
+  const matcap = new T.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAAAAACPAi4CAAAFNklEQVR42oWXW3McNw6FDwB290iK79ny/3/PH0vKa1ecrGT1EOfkgWQ3x5azrHmYlhofgYMLOfbb836ttdZMJpMkSZEUY3OTlFn3x53U9Jkeyrf9WmvNzMOcpJb7EmaQqGTW19f9+e+nlwHP3X7sL5LvthJugCQymVnrdrl7fvrv99akyvVas07uMz5sS3GHCRQbIEotpSzb0+f9B8Ce9cb9X+/XJcLM1Pxnprunu3tElMc/vgfcyvfm1WVdSpi1/TOS7u5uY3l8/fIdYN7/48NlXUf8JJ2eZmYGQ1sGxO8TAOWMX8uvD5dtLcUdAJVMTzMDAEGA2sLHT08DAJRz/4f3D3fbupRwg0R6WgJQAAqo2VMU33/5qwHQAG398v7h7rItS0QLILPtHZBCCrmHWEQmyT8pCjPg4d3D/WXblgg3gDQAIcmPj7t7kFGW3F5dv0pogGa/vnu4u1zWroCslZGLTuufviLKkvXV03NT1TMzSX64v2zbui5LKREtc1PuzNzMDkKUZXvb0+IkmfzP3WWbrO124fx6OHF5OwH46v6yLkuJ8OjWOJYBZpgY5u5RymUdIZD8ZVtKiQh3w1EzwkQxYHLEPcpyPzxIfmj23nbWKBi18jkdaagWR8SyjhD8spTmOqTWw5TEDjlDQdcDZuZRVuuAN2uzh1oHtK6nDlfmiAyAwdw8ygKgkNzCvfcPYIB4Lh0xzXqYwdwjGuBtaz9IbPqJYg4XOPvQJbEhxbqjpFa3vq0Z1AG9wzQvNEnUIebmQOFajvFnkA1A84EUZ8JhP3xg4Z238UsmRDNIXcqGmAlTaiXArOyFYdaCzd5EGICeEP24enbNDIVugsQ0A+iGlkwdR4z0EgSCYOYoMeYfU3IaAIHSUQw/hHEQAJiV1brHCUlnLfNANMJgDhbb21G82WdzxGHT9JsJPZj2jaM8zIr1wktAslZKOufnUdjTNw0MDFb6f9MM0jnE+zviJOZosuMZAMqIoEtwAm6DeGkZYFbYxnI2CdoRpDOIoyhfWOdUzt5Mpn6G9bHQCdnr8nuOALWzMbKN8ROAWxmZw49+kiaZrUVLzcw0M70AOGTMYd1xyUy298peJwDHPJ5j6ITMJDPbZSgz1d4rj69ruBmiZXEAbvKQffPOYHNAkpDl+VpLkyDoLwCOEDKn7bsDkAr3NdxMCrmOq8S/ADJr1u6AiMJvWwkDoBDNYWgdjZ8Aas2sWdGnLQr/umszLeRuHIfaD4Bk1sys7TNcrCh8eu5D0adjUZAwyj9HFjqiVo4QiUI+LmFQA/i4Tk1pODKfNWutWWtCPc9AIT9tDkiMAbDpRnXjQc1aa621T3hxbyfTY/OAcQCGirMGTcFaaz0GRvaj7fPigORsIvwcULPWej2L/NoB+T8HyGCTcUrDC4DrMVaZ6gD9ERBZBuBmJLRSPjWc7HcMAL+aSEa/39wWwuxBzVPb3s8N8CUkZokRgx1p6AOlaziNdOZ1AvD3j8olb104C2EkgWdxZPZ7Ygfo04fMJSKOWjpq7fCAmsPacQt4/vwm6xLtrjLP9kMDTWOKeeUNQMC3fH2ppUyZvPGgn+wjgGvFDBAAXP+8XpZ+2TvPp5ZFHQ3efged9ihjvgP17/0gjBio9v9+vWnHVe7EDDi+85v248Y4ROg3vB4BRQ79B2B+el5Y3cIcNv95DiB7/g/AzROu1zVcvaXanVITgL1+fw4AdlvCb3+pnUWRV+H/AaAd62gqmwM4i+ffAQB2eOkVaV1BqvKlV18GANwBC7N+40nhZ+sf5DrbODA3a9kAAAAASUVORK5CYII=');
+  const material = new T.ShaderMaterial({
+    uniforms:{coords:{value:null},time:{value:0},dpr:{value:1},matcap:{value:matcap}},
+    transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:true,
+    vertexShader:`
+      attribute vec4 random;
+      uniform sampler2D coords;
+      uniform float dpr;
+      varying vec3 seed;
+      varying float scale;
+      void main(){
+        vec3 p=texture2D(coords,position.xy).xyz;
+        p*=mix(1.,1.5,pow(random.y,150.));
+        vec4 mv=modelViewMatrix*vec4(p,1.);
+        scale=smoothstep(3.,15.,length(mv.xyz))*mix(.5,1.,random.z);
+        gl_PointSize=.04*dpr*2.*scale*(1000./-mv.z);
+        gl_Position=projectionMatrix*mv;
+        seed=random.xyz;
+      }`,
+    fragmentShader:`
+      varying vec3 seed;
+      varying float scale;
+      uniform float time;
+      uniform sampler2D matcap;
+      void main(){
+        vec2 uv=gl_PointCoord-.5;
+        if(dot(uv,uv)>.25 || scale<.1) discard;
+        float a=sin(time+seed.z*20.)*.5+1.;
+        uv=mat2(cos(a),-sin(a),sin(a),cos(a))*uv+.5;
+        float shade=texture2D(matcap,uv).r;
+        vec3 c=mix(vec3(.2*seed.x),vec3(.6,.45,1.),pow(seed.z,100.));
+        float sparkle=.5+(.4+sin(time*4.+seed.y*20.))*pow(seed.z,10.)*2.5;
+        vec3 soft=shade<.5 ? c-(1.-2.*shade)*c*(1.-c) : c+(2.*shade-1.)*(sqrt(c)-c);
+        c=mix(c,soft,.8);
+        vec3 overlay=mix(2.*c*shade,1.-2.*(1.-c)*(1.-shade),step(.5,c));
+        gl_FragColor=vec4(mix(c,overlay,.2)*max(0.,sparkle),1.);
+      }`
+  });
+  let particles, positions, origin, birth, side;
+  function reset(size) {
+    if (particles) {
+      group.remove(particles);
+      particles.geometry.dispose();
+      positions.dispose();
+      origin.dispose();
+    }
+    side=size;
+    const count=size*size;
+    const uv=new Float32Array(count*3), random=new Float32Array(count*4), seed=new Float32Array(count*4);
+    for(let i=0;i<count;i++) {
+      uv[i*3]=(i%size+.5)/size;
+      uv[i*3+1]=(Math.floor(i/size)+.5)/size;
+      for(let j=0;j<4;j++) {
+        random[i*4+j]=Math.random();
+        seed[i*4+j]=j===3 ? 1 : Math.random()*2-1;
+      }
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.BufferAttribute(uv,3));
+    geometry.setAttribute('random',new T.BufferAttribute(random,4));
+    particles=new T.Points(geometry,material);
+    particles.frustumCulled=false;
+    group.add(particles);
+    origin=new T.DataTexture(seed,size,size,T.RGBAFormat,T.FloatType);
+    origin.needsUpdate=true;
+    positions=pair(size,T.FloatType);
+    birth=null;
+  }
+  function resize() {
+    const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w,h,false);
+    material.uniforms.dpr.value=dpr;
+    mask.setSize(Math.floor(w*dpr),Math.floor(h*dpr));
+    camera.aspect=w/h;
+    camera.clearViewOffset();
+    camera.zoom=1;
+    if (mobile.matches) {
+      camera.zoom=Math.min(.83*w/h,.52);
+      camera.setViewOffset(w,h, .034*h*camera.zoom,h*.225,w,h);
+    }
+    camera.updateProjectionMatrix();
+    const size=mobile.matches ? 128 : 512;
+    if(side!==size) reset(size);
+  }
+  addEventListener('resize',resize);
+  resize();
+  let last=0;
+  function frame(now) {
+    const hz=last ? Math.min((now-last)*.06,3) : 1;
+    last=now;
+    gaze.set(-1.17-(2*pointer.x/innerWidth-1),2*(2*pointer.y/innerHeight-1),6);
+    camera.position.lerp(gaze,.05);
+    camera.lookAt(0,0,0);
+    camera.updateMatrixWorld();
+    projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    fluid(now);
+    const current=birth===null ? origin : positions.read.texture;
+    if(birth===null) birth=now;
+    const time=now/1000;
+    run(simulation,positions,{current,origin,time,hz,age:(now-birth)/1000,
+      velocity:velocity.read.texture,activity:Math.max(0,1-(now-lastInput)/1700)});
+    material.uniforms.coords.value=positions.read.texture;
+    material.uniforms.time.value=time;
+    renderer.setRenderTarget(null);
+    renderer.render(scene,camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
